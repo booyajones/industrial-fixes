@@ -67,10 +67,9 @@ when they buy that part. If everything else fails, that one path must work.
 
 ## Constraints
 
-- **Generation**: Anthropic .env key has low concurrency (~3-4, shared with Finexio).
-  Run deterministic Python at jobs=3 with 429/5xx retry+backoff. Subagents can only
-  Write within session root (C:\Users\chris\OneDrive\Desktop\Claude), NOT the repo —
-  so content is produced by Python, not subagent file writes.
+- **Generation**: Anthropic .env key has low concurrency (~3-4, shared).
+  Run deterministic Python at jobs=3 with 429/5xx retry+backoff. Content is
+  produced by deterministic Python scripts, not subagent file writes.
 - **HCU safety**: paced waves (~150-300/day), varied templates, every page grounded
   + claude_review gated. Quality and topical focus over raw count.
 - **Brand voice**: no em dashes, no semicolons, no banned words (ensure/crucial/

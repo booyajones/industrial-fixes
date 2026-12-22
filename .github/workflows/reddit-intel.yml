@@ -68,15 +68,17 @@ jobs:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
+          INPUT_MAX_QUERIES: ${{ github.event.inputs.max_queries }}
         run: |
-          ARGS=""
-          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
-            ARGS="$ARGS --dry-run"
+          ARGS=()
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
           fi
-          if [ -n "${{ github.event.inputs.max_queries }}" ] && [ "${{ github.event.inputs.max_queries }}" != "0" ]; then
-            ARGS="$ARGS --max-queries ${{ github.event.inputs.max_queries }}"
+          if [ -n "$INPUT_MAX_QUERIES" ] && [ "$INPUT_MAX_QUERIES" != "0" ]; then
+            ARGS+=(--max-queries "$INPUT_MAX_QUERIES")
           fi
-          python scripts/reddit-intel/main.py $ARGS
+          python scripts/reddit-intel/main.py "${ARGS[@]}"
 
       - name: Upload local fallback (if any)
         if: always()
@@ -115,7 +117,10 @@ jobs:
           )
           msg["Subject"] = "[errorcodefixes] reddit-intel FAILED"
           msg["From"] = os.environ["SMTP_USER"]
-          to = os.environ.get("REDDIT_INTEL_DIGEST_TO", "chris.a.wyatt@gmail.com")
+          to = os.environ.get("REDDIT_INTEL_DIGEST_TO") or os.environ.get("SMTP_USER", "")
+          if not to:
+              print("no recipient configured — skipping failure alert")
+              raise SystemExit(0)
           msg["To"] = to
           with smtplib.SMTP(host, 587) as s:
               s.starttls()

@@ -32,22 +32,20 @@ import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ENV_PATHS = [ROOT / ".env", Path("C:/Users/chris/OneDrive/Desktop/Claude/.env")]
+ENV_PATHS = [ROOT / ".env"]
+if os.environ.get("ECF_ENV_FILE"):
+    ENV_PATHS.append(Path(os.environ["ECF_ENV_FILE"]))
 SNAPSHOT = ROOT / ".planning" / "metrics-history.jsonl"
 GA4_MEASUREMENT = "G-083FJXZNP7"
 GA4_PROPERTY = "534919316"
 SITE = "https://errorcodefixes.com/"
 
-# The SA with READ access to the errorcodefixes GA4 + GSC properties is
-# wyattbot-reader@wyattplayground (verified 2026-06-01). The local
-# GOOGLE_APPLICATION_CREDENTIALS is Finexio's finexio-automation-claude SA and
-# gets 403 here — do NOT use it for this site. Prefer an explicit ECF key
-# (env ECF_GSC_SA_JSON or GSC_SA_JSON), then the known path, and only fall back
-# to ADC as a last resort.
+# Prefer an explicit errorcodefixes service-account key path via environment
+# variables (ECF_GSC_SA_JSON or GSC_SA_JSON), falling back to
+# GOOGLE_APPLICATION_CREDENTIALS only if configured.
 ECF_SA_CANDIDATES = [
     os.environ.get("ECF_GSC_SA_JSON", ""),
     os.environ.get("GSC_SA_JSON", ""),
-    "C:/Users/chris/Downloads/_Sorted/Data/wyattplayground-0bf938d0518f.json",
 ]
 
 
@@ -102,7 +100,7 @@ def google_token(env, scopes):
     key = _resolve_sa_key(env)
     if not key:
         return None, ("no service-account key found — set ECF_GSC_SA_JSON to the "
-                      "wyattbot-reader key (has GA4+GSC read on errorcodefixes)")
+                      "analytics reader service-account JSON key (GA4+GSC read)")
     try:
         creds = service_account.Credentials.from_service_account_file(key, scopes=scopes)
         creds.refresh(gtr.Request())

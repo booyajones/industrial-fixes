@@ -69,7 +69,7 @@ jobs:
           COMMIT_SHA: ${{ github.sha }}
           COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
-          npx wrangler@latest pages deploy dist/ --project-name=industrial-fixes --branch=main --commit-dirty=true --commit-hash="$COMMIT_SHA" --commit-message="$COMMIT_MSG"
+          npx wrangler@4.177.0 pages deploy dist/ --project-name=industrial-fixes --branch=main --commit-dirty=true --commit-hash="$COMMIT_SHA" --commit-message="$COMMIT_MSG"
 
       - name: Purge Cloudflare cache
         env:

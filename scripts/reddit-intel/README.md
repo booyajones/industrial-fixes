@@ -35,12 +35,12 @@ All optional. Without them, the runner uses unauthenticated public JSON and writ
 | `GOOGLE_APPLICATION_CREDENTIALS_JSON` | Service-account JSON for Sheets write | GitHub repo secret |
 | `REDDIT_INTEL_SPREADSHEET_ID` | Target Google Sheet (must be shared with the SA email) | GitHub repo var |
 | `SMTP_HOST` / `SMTP_USER` / `SMTP_PASS` / `SMTP_PORT` | Email digest delivery | GitHub repo secret |
-| `REDDIT_INTEL_DIGEST_TO` | Override digest recipient (default: chris.a.wyatt@gmail.com) | GitHub repo var |
+| `REDDIT_INTEL_DIGEST_TO` | Override digest recipient (optional; defaults to `SMTP_USER` if unset) | GitHub repo var |
 
 ## Setup (production)
 
 1. Create a Reddit "script" app at <https://www.reddit.com/prefs/apps> — name it `errorcodefixes-intel`, type `script`, redirect URI `http://localhost`. Capture the client ID (under the app name) and the secret.
-2. Create a fresh Google Sheet (any name). Share it with the `finexio-automation-claude@wyattplayground.iam.gserviceaccount.com` SA as Editor. Capture the spreadsheet ID from the URL.
+2. Create a fresh Google Sheet (any name). Share it with your Google Cloud service account email as Editor. Capture the spreadsheet ID from the URL.
 3. Set repo secrets + vars in `booyajones/industrial-fixes`:
    ```bash
    gh secret set REDDIT_CLIENT_ID -R booyajones/industrial-fixes < client-id.txt
